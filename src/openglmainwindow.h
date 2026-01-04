@@ -22,6 +22,15 @@ public:
          m_converter = new YUV2RGBConverter();
     }
 
+    ~OpenglMainWindow() {
+        if (m_converter != nullptr) {
+            log_d("fastrvc---delete m_converter start.\n");
+            delete m_converter;
+            m_converter = nullptr;
+            log_d("fastrvc---delete m_converter end.\n");
+        }
+    }
+
     YUV2RGBConverter *m_converter = nullptr;
     bool mIsShow=false;
 
@@ -38,14 +47,14 @@ protected:
     }
     void paintGL() override {
         if (mIsShow && StatusManager::instance().getBackcar() == 1 && StatusManager::instance().mCameraPlugStatus == 1) {
-            //log_d("fastrvc---opengl paint lock.\n");
+            log_d("fastrvc---opengl paint lock.\n");
             g_mutexForCamera.lock();
 
             m_converter->convertNV21ToRGBA((unsigned char*)CameraCenter::instance().mV4l2_buf_unit_preview->start,
                                        1920,1080,2560,1440, nullptr);
 
             g_mutexForCamera.unlock();
-            //log_d("fastrvc---opengl paint unlock.\n");
+            log_d("fastrvc---opengl paint unlock.\n");
         }else {
             log_d("fastrvc---glclear start.\n");
             glClear(GL_COLOR_BUFFER_BIT);
@@ -59,15 +68,11 @@ protected:
 
     void showEvent(QShowEvent* event) override {
         log_d("fastrvc---showEvent.\n");
-        initializeGL(); // 重新初始化OpenGL资源，确保每次显示时都是最新的状态
         QOpenGLWidget::showEvent(event); // 调用基类实现
     }
 
     void hideEvent(QHideEvent* event) override {
-        log_d("fastrvc---hideEvent.\n");
-        makeCurrent(); // 确保当前上下文是有效的，便于后续清理资源
-        m_converter->cleanup();
-        doneCurrent(); // 清理当前上下文，释放资源等操作可以在这里进行
+        log_d("fastrvc---QOpenGLWidget::hideEvent.\n");
         QOpenGLWidget::hideEvent(event); // 调用基类实现
     }
 };

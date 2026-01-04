@@ -7,12 +7,29 @@
 #include "statusmanager.h"
 #include <QSettings>
 #include "hwm-client.h"
+#include <signal.h>
+#include <execinfo.h>
 
 extern bool g_enableNotifyAnimation;
 extern bool g_enableNotifyLauncher;
 extern bool g_autoExitWhenBootover;
 
 extern QMutex g_mutexForCamera;
+
+static void handleSignal(int signum) {
+    void *callstack[100];  // 存储调用栈地址
+    int frame_count = backtrace(callstack, 100);  // 获取调用栈，最多100帧
+    char **frame_strs = backtrace_symbols(callstack, frame_count);  // 转换为字符串
+
+    log_d("fastrvc---崩溃信号: %d (通常是段错误)\n", signum);
+    log_d("fastrvc---调用栈信息:\n");
+    for (int i = 0; i < frame_count; i++) {
+        log_d("  %d: %s\n", i, frame_strs[i]);
+    }
+
+    free(frame_strs);  // 释放内存
+    exit(1);  // 退出程序
+}
 
 WindowCenter::WindowCenter() {
 }
@@ -42,6 +59,12 @@ int WindowCenter::init(int argc, char *argv[]) {
     pApp = new QApplication(argc, argv);
     mPid = pApp->applicationPid();
     log_d("fastrvc---pid=%llu.\n", mPid);
+
+    signal(SIGSEGV, handleSignal);  // 段错误（最常见，如访问空指针）
+    signal(SIGBUS, handleSignal);   // 总线错误（如内存对齐错误）
+    signal(SIGABRT, handleSignal);  // 异常终止（如调用 abort()）
+    signal(SIGFPE, handleSignal);   // 浮点数异常（如除零）
+    signal(SIGILL, handleSignal);   // 非法指令
 
     log_d("fastrvc---new window.\n");
     pMainWindow = new MainWindow();
@@ -88,7 +111,7 @@ MainWindow* WindowCenter::getWindow() {
  */
 void WindowCenter::onCameraDataUpdate() {
     int backcarStatus = StatusManager::instance().getBackcar();
-    bool isHide = pMainWindow->isHidden();
+    bool isHide = pMainWindow->glWidget->isHidden();
     //log_d("fastrvc---onCameraDataUpdate,backcarStatus=%d, isHide=%d.\n", backcarStatus, isHide);
 
     if (backcarStatus==1 && !isHide) {
@@ -114,7 +137,7 @@ int WindowCenter::onShowWindow(int isShow) {
 
             pMainWindow->glWidget->setOpenglWindowVisible(true);
             pMainWindow->glWidget->show();
-            pMainWindow->show();
+            //pMainWindow->show();
 
             log_d("fastrvc---onShowWindow show end.\n");
         }else {
@@ -125,6 +148,7 @@ int WindowCenter::onShowWindow(int isShow) {
             pMainWindow->glWidget->setOpenglWindowVisible(false);
             log_d("fastrvc---onShowWindow set pMainwindow hide.\n");
             pMainWindow->glWidget->hide();
+            //pMainWindow->hide();
 
             log_d("fastrvc---onShowWindow hide doneCurrent end.\n");
 

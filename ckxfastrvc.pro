@@ -82,3 +82,6 @@ unix:!macx: LIBS += -L$$PWD/./ -lgstapp-1.0
 
 INCLUDEPATH += $$PWD/.
 DEPENDPATH += $$PWD/.
+
+RESOURCES += \
+    res.qrc

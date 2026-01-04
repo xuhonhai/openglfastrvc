@@ -7,15 +7,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
 {
     ui->setupUi(this);
 
-    log_d("fastrvc---new opengl window start.\n");
-    glWidget = new OpenglMainWindow(this);
-    log_d("fastrvc---new opengl window end.\n");
-
-    glWidget->setFixedSize(2560, 1440);
-
-    log_d("fastrvc---setCentralWidget start.\n");
-    setCentralWidget(glWidget);
-    log_d("fastrvc---setCentralWidget end.\n");
+    glWidget = (OpenglMainWindow *)ui->openGLWidget;
 }
 
 MainWindow::~MainWindow()

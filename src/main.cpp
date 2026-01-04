@@ -32,7 +32,7 @@ bool g_enableWriteLogSerial;
 bool g_enableWriteLogFile;
 
 void loadConfigs() {
-    QSettings settings("/mnt/data/unisoccameraapp.ini", QSettings::IniFormat);
+    QSettings settings("/mnt/data/ckxfastrvc.ini", QSettings::IniFormat);
 
     g_cameraPath = settings.value("camera_path", "/dev/video12").toString();
     g_enableNotifyAnimation = settings.value("enable_notify_animation", true).toBool();
@@ -63,7 +63,11 @@ int main(int argc, char *argv[])
 
     loadConfigs();
 
-    CameraCenter::instance().startPreview();
+    int ret = CameraCenter::instance().startPreview();
+    if (ret < 0) {
+        log_d("fastrvc---startPreview fail, exit app.\n");
+        exit(0);
+    }
 
 #ifdef NEED_WAIT_WESTON
     CheckWestonThread *pwestonThread = new CheckWestonThread();

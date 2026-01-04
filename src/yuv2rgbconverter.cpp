@@ -6,9 +6,20 @@
 
 //#define NEED_CREATE_CONTEXT
 //#define NEED_FRAME_BUFF
+#define OPENGL_MIRROR_Y //y坐标上下颠倒
 
 extern bool g_enableGlReadPix;
 // 顶点着色器代码
+#ifdef OPENGL_MIRROR_Y
+const char *vertexShaderSource =
+    "attribute vec4 a_position;\n"
+    "attribute vec2 a_texCoord;\n"
+    "varying vec2 v_texCoord;\n"
+    "void main() {\n"
+    "    gl_Position = a_position;\n"
+    "    v_texCoord = vec2(a_texCoord.x, 1.0-a_texCoord.y);\n"
+    "}\n";
+#else
 const char *vertexShaderSource =
     "attribute vec4 a_position;\n"
     "attribute vec2 a_texCoord;\n"
@@ -17,6 +28,7 @@ const char *vertexShaderSource =
     "    gl_Position = a_position;\n"
     "    v_texCoord = a_texCoord;\n"
     "}\n";
+#endif
 
 // 片段着色器代码 - NV21到RGBA转换
 const char *fragmentShaderSource =
